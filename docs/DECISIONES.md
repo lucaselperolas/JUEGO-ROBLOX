@@ -22,3 +22,16 @@ Formato: decisión · alternativas · motivo. Fecha de las decisiones: 2026-11-2
 - Requisitos de edad y ajustes de la voz (documentación oficial).
 - Servidores reservados al mismo place: apertura y tiempos de espera.
 - Rendimiento de profundidad de campo y luz en móvil de gama baja.
+
+## Fase 2 — decisiones por defecto de la partida (2026-11-28)
+Tomadas para poder cerrar el servicio; todas son fáciles de cambiar con tests.
+- **Bajar del mínimo de jugadores a mitad de partida** → pasa a resultados finales. Motivo: no dejar una partida injugable colgada.
+- **Empate total** → se comparte la victoria. Motivo: lo más simple y justo; un desempate extra se puede añadir después.
+- **Orden de turnos** → el de llegada, sin rotar. Motivo: predecible para el MVP.
+- **Movimiento tras la tirada** → sin plazo propio todavía; se decide en la Fase 3 con el tablero.
+- **Ganador desconectado y recompensas** → se decide en la Fase 6 con los datos de jugador.
+- **Jugadores no esperados** → se rechazan; la lista de esperados real vendrá del lobby con el teletransporte (ADR-0002).
+- **Minijuego en la Fase 2** → simulado, de duración fija, sin puntuación.
+
+## Pendiente de probar en Studio (Studio no está instalado en este equipo)
+Los `require` por instancia, la estructura `Services`/`Controllers` generada por Rojo, `PrivateServerId`/`PrivateServerOwnerId` en playtest, y los eventos de `Players` y `Heartbeat`. Tampoco se ha pasado `luau-lsp` sobre los scripts de arranque.
