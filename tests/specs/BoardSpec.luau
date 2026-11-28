@@ -124,6 +124,22 @@ return function(runner: Runner.Runner)
 			expectError(tiles, "bad_separation")
 		end)
 
+		test("rechaza casillas no enlazadas demasiado cerca (el antiguo atajo recto)", function()
+			local tiles = cloneTiles()
+			-- Posiciones del atajo A cuando era una cuerda recta de 3 a 10: sus extremos quedaban a
+			-- ≈ 6,17 studs de las casillas 4 y 9 del anillo (las separaciones seguían siendo válidas).
+			local straight = {
+				[29] = { x = 22.19, z = 18.46 },
+				[30] = { x = 12.85, z = 21.73 },
+				[31] = { x = 3.5, z = 24.99 },
+				[32] = { x = -5.84, z = 28.26 },
+			}
+			for id, position in straight do
+				findTile(tiles, id).position = { x = position.x, y = 0, z = position.z }
+			end
+			expectError(tiles, "tiles_too_close")
+		end)
+
 		test("rechaza que falte la casilla de salida", function()
 			local tiles = cloneTiles()
 			findTile(tiles, BoardConfig.StartTileId).id = 1000
@@ -200,6 +216,40 @@ return function(runner: Runner.Runner)
 					local gap = Board.distance(tile.id, nextId)
 					Runner.isTrue(gap >= BoardConfig.MinSeparation, `{tile.id}->{nextId}: {gap}`)
 					Runner.isTrue(gap <= BoardConfig.MaxSeparation, `{tile.id}->{nextId}: {gap}`)
+				end
+			end
+		end)
+
+		test(
+			"MinTileClearance basta para que dos casillas giradas como sea no se toquen",
+			function()
+				-- Dos casillas no se tocan con cualquier giro si sus centros distan más que la suma de
+				-- sus semidiagonales, es decir, una diagonal completa; se exige además 1 stud de margen.
+				local size = Config.Greybox.TileSize
+				local diagonal = math.sqrt(size.x ^ 2 + size.z ^ 2)
+				Runner.isTrue(
+					BoardConfig.MinTileClearance >= diagonal + 1,
+					`MinTileClearance {BoardConfig.MinTileClearance} < diagonal {diagonal} + 1`
+				)
+			end
+		)
+
+		test("ninguna pareja de casillas no enlazadas está a menos de MinTileClearance", function()
+			local linked: { [string]: boolean } = {}
+			for _, tile in BoardData do
+				for _, nextId in tile.next do
+					linked[`{math.min(tile.id, nextId)}-{math.max(tile.id, nextId)}`] = true
+				end
+			end
+			for _, a in BoardData do
+				for _, b in BoardData do
+					if a.id < b.id and not linked[`{a.id}-{b.id}`] then
+						local distance = Board.distance(a.id, b.id)
+						Runner.isTrue(
+							distance >= BoardConfig.MinTileClearance,
+							`{a.id} y {b.id}: {distance}`
+						)
+					end
 				end
 			end
 		end)

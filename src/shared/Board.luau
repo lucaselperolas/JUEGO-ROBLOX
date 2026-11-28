@@ -15,6 +15,7 @@ export type ErrorCode =
 	| "start_not_neutral"
 	| "wrong_kind_count"
 	| "bad_separation"
+	| "tiles_too_close"
 	| "unreachable_tile"
 	| "dead_end"
 
@@ -149,6 +150,26 @@ function Board.validate(tiles: { Tile }): Result
 	for _, tile in tiles do
 		if not canReturn[tile.id] then
 			return fail("dead_end")
+		end
+	end
+
+	-- Holgura entre casillas no enlazadas (va tras la topología: qué pares están enlazados
+	-- depende de `next`). Con menos de MinTileClearance podrían solaparse.
+	local linked: { [number]: { [number]: boolean } } = {}
+	for _, tile in tiles do
+		linked[tile.id] = linked[tile.id] or {}
+		for _, nextId in tile.next do
+			linked[nextId] = linked[nextId] or {}
+			linked[tile.id][nextId] = true
+			linked[nextId][tile.id] = true
+		end
+	end
+	for i = 1, #tiles do
+		for j = i + 1, #tiles do
+			local a, b = tiles[i], tiles[j]
+			if not linked[a.id][b.id] and distanceBetween(a, b) < BoardConfig.MinTileClearance then
+				return fail("tiles_too_close")
+			end
 		end
 	end
 
