@@ -88,7 +88,9 @@ Un único place con **dos modos**:
 
 ## 9. Voz
 
-Activada por servidor, solo para quien cumpla los requisitos de Roblox. Opción de silenciar. **A verificar en la documentación oficial antes de construirla** (requisitos de edad y ajustes de la experiencia).
+Activada por servidor (Experience Settings → Communication) y solo para jugadores que cumplan los requisitos de Roblox (13+, verificación de edad, activación propia). En el MVP se usa la **voz por defecto de Roblox**, que ya incluye silenciar; un botón propio exigiría `UseAudioApi`. El servidor reservado de la partida aísla la voz sin código extra. Ninguna mecánica depende de hablar: se coordina con reacciones, emotes y chat de texto. Ver `docs/research/voz.md`.
+
+**Sin verificar (probar en un place publicado con cuentas reales):** continuidad de la voz al teletransportar, ocultar el icono de Roblox, lista de países con verificación y obligaciones de moderación.
 
 ## 10. Seguridad y calidad
 

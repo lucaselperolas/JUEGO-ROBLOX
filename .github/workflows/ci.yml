@@ -31,7 +31,7 @@ jobs:
         run: rokit install --no-trust-check
 
       - name: Formato (StyLua)
-        run: stylua --check src
+        run: stylua --check src tests
 
       - name: Lint (Selene)
         run: selene src
@@ -39,4 +39,5 @@ jobs:
       - name: Build (Rojo)
         run: rojo build -o build.rbxl
 
-      # Los tests se añaden en la Fase 2 (Lune / Jest Roblox).
+      - name: Tests (Lune)
+        run: lune run tests/run

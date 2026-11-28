@@ -6,7 +6,7 @@ Lee [AGENTS.md](AGENTS.md) y [PROMPT-MAESTRO.md](PROMPT-MAESTRO.md) antes de act
 - Build: `rojo build -o build.rbxl`
 - Servir a Studio: `rojo serve`
 - Lint: `selene src` · Formato: `stylua --check src` (`stylua src` para aplicar)
-- Tests: se añaden en la Fase 2 (Lune / Jest Roblox)
+- Tests (lógica pura): `lune run tests/run` · Formato incluye tests: `stylua --check src tests`
 
 ## Convenciones
 - Luau `--!strict` en todo módulo; código y API en inglés, docs y mensajes de commit en español.
