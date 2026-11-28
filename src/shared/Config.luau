@@ -24,6 +24,29 @@ local Config = {
 		DiceMin = 1,
 		DiceMax = 6,
 	},
+
+	-- Tablero de la isla (greybox). Los datos viven en BoardData; aquí solo los límites.
+	Board = {
+		-- Radio del anillo (studs), centrado en el origen con y = 0.
+		Radius = 35,
+		-- 28 del anillo + 2 atajos de 4 casillas.
+		RingTileCount = 28,
+		ShortcutCount = 2,
+		ShortcutTileCount = 4,
+		TotalTiles = 36,
+		StartTileId = 1,
+		-- Separación permitida entre casillas consecutivas (studs).
+		MinSeparation = 6,
+		MaxSeparation = 10,
+		-- Reparto exacto por tipo (suma = TotalTiles); 5 casillas Star.
+		KindCounts = {
+			Coins = 16,
+			Loss = 5,
+			Event = 7,
+			Star = 5,
+			Neutral = 3,
+		},
+	},
 }
 
 return Config
