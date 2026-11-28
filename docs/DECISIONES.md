@@ -33,5 +33,15 @@ Tomadas para poder cerrar el servicio; todas son fáciles de cambiar con tests.
 - **Jugadores no esperados** → se rechazan; la lista de esperados real vendrá del lobby con el teletransporte (ADR-0002).
 - **Minijuego en la Fase 2** → simulado, de duración fija, sin puntuación.
 
-## Pendiente de probar en Studio (Studio no está instalado en este equipo)
-Los `require` por instancia, la estructura `Services`/`Controllers` generada por Rojo, `PrivateServerId`/`PrivateServerOwnerId` en playtest, y los eventos de `Players` y `Heartbeat`. Tampoco se ha pasado `luau-lsp` sobre los scripts de arranque.
+## Prueba en Studio (2026-11-28, Studio 0.748, `build.rbxl` abierto con "Abrir desde archivo")
+**Verificado en playtest (Play):**
+- El servidor arranca en **modo Lobby** (`PrivateServerId` vacío): `[Server] ... arrancado en modo Lobby` y `[Lobby] Servidor de lobby listo; no se crea ninguna partida.`
+- El cliente arranca: `[Client] JUEGO-ROBLOX arrancado`.
+- Los `require` por instancia, la estructura `Services`/`Controllers` de Rojo y `Lifecycle` (Init/Start) funcionan sin errores de nuestro código.
+- Aviso ajeno: `ContentId rbxassetid://81504106 ... not found` (Studio; nuestro código no referencia assets).
+
+**Aún sin probar:**
+- Modo Partida (`MatchRunnerService`) y VIP en Studio: falta el atributo de desarrollo que fuerza el modo (ADR-0001, punto 7).
+- Los eventos `Players` y `Heartbeat` con jugadores reales y varios clientes.
+- `luau-lsp` sobre los scripts de arranque.
+- El plugin de Rojo no se instaló: `rojo plugin install` falla con Studio instalado en `Program Files`; se prueba abriendo `build.rbxl`.
