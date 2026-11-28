@@ -7,6 +7,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Board = require(Shared:WaitForChild("Board") :: ModuleScript)
 local BoardData = require(Shared:WaitForChild("BoardData") :: ModuleScript)
 local Config = require(Shared:WaitForChild("Config") :: ModuleScript)
 local GreyboxLayout = require(Shared:WaitForChild("GreyboxLayout") :: ModuleScript)
@@ -107,6 +108,12 @@ function BoardBuilderService.Init()
 end
 
 function BoardBuilderService.Start()
+	-- No se construye con datos inválidos: el greybox y los servicios posteriores los dan por buenos.
+	local result = Board.validate(BoardData)
+	if not result.ok then
+		warn(`[Board] BoardData inválido ({tostring(result.error)}): no se construye el tablero.`)
+		return
+	end
 	buildBoard()
 end
 

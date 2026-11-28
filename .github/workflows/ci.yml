@@ -31,10 +31,10 @@ jobs:
         run: rokit install --no-trust-check
 
       - name: Formato (StyLua)
-        run: stylua --check src tests
+        run: stylua --check src tests tools
 
       - name: Lint (Selene)
-        run: selene src
+        run: selene src tests tools
 
       - name: Build (Rojo)
         run: rojo build -o build.rbxl

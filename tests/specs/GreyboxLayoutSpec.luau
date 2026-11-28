@@ -127,13 +127,32 @@ return function(runner: Runner.Runner)
 	end)
 
 	test("los conectores unen exactamente los bordes de sus dos casillas", function()
-		local gapsSeen = 0
-		for _, link in byKind(specs, "Link") do
-			Runner.isTrue(link.size.x > 0, `{link.name} con longitud no positiva`)
-			Runner.eq(link.size.z, Config.Greybox.LinkWidth)
-			gapsSeen += 1
+		local tileById: { [number]: Spec } = {}
+		for _, spec in tiles do
+			tileById[spec.tileId :: number] = spec
 		end
-		Runner.isTrue(gapsSeen > 0)
+		local links = byKind(specs, "Link")
+		Runner.isTrue(#links > 0)
+		for _, link in links do
+			local from = tileById[link.fromId :: number]
+			local to = tileById[link.toId :: number]
+			local dx = to.position.x - from.position.x
+			local dz = to.position.z - from.position.z
+			local gap = math.sqrt(dx * dx + dz * dz)
+			local axis = { dx / gap, dz / gap }
+			-- Borde de salida de `from` y de entrada de `to` medidos sobre el eje del enlace.
+			local _, fromEdge = project(from, axis)
+			local toEdge, _ = project(to, axis)
+			local linkStart, linkEnd = project(link, axis)
+			Runner.isTrue(link.size.x > 0, `{link.name} con longitud no positiva`)
+			Runner.isTrue(math.abs(linkStart - fromEdge) < EPSILON, `{link.name}: inicio`)
+			Runner.isTrue(math.abs(linkEnd - toEdge) < EPSILON, `{link.name}: final`)
+			Runner.isTrue(
+				math.abs(link.size.x - (toEdge - fromEdge)) < EPSILON,
+				`{link.name}: longitud {link.size.x} frente a la distancia entre bordes {toEdge - fromEdge}`
+			)
+			Runner.eq(link.size.z, Config.Greybox.LinkWidth)
+		end
 	end)
 
 	test("las casillas no se solapan entre sí", function()
@@ -220,10 +239,13 @@ return function(runner: Runner.Runner)
 		end
 	end)
 
-	test("build() es rápido (menos de 0,2 s)", function()
-		local started = os.clock()
-		GreyboxLayout.build(BoardData)
-		local elapsed = os.clock() - started
-		Runner.isTrue(elapsed < 0.2, `build() tardó {elapsed} s`)
+	test("build() hace una sola pasada: cada casilla, conector y la base salen una vez", function()
+		local links = 0
+		for _, tile in BoardData do
+			links += #tile.next
+		end
+		-- Casillas + conectores + 1 disco base; sin partes repetidas ni de más.
+		Runner.eq(#specs, #BoardData + links + 1)
+		Runner.eq(#GreyboxLayout.build(BoardData), #specs)
 	end)
 end

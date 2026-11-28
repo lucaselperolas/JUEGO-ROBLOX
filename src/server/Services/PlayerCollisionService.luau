@@ -1,6 +1,9 @@
 --!strict
--- Modo Match: los jugadores no colisionan entre sí (varios caben en una casilla de 6×6 y se
--- reparten con TileSlots), pero sí con el tablero y el resto del mundo.
+-- Modo Match: los jugadores no colisionan entre sí (varios no caben en una casilla de 6×6 sin
+-- chocar), pero sí con el tablero y el resto del mundo.
+-- Estado real: esto es lo ÚNICO implementado hoy. El reparto en círculo de TileSlots está
+-- calculado y probado, pero ningún código lo aplica todavía (hará falta el movimiento por
+-- casillas). Nada de esto está probado con varios clientes en Studio.
 --
 -- Init registra el grupo Config.PlayerCollision.GroupName en workspace (las APIs de grupos de
 -- colisión de PhysicsService están obsoletas; las actuales son de WorldRoot) y lo hace no

@@ -7,7 +7,7 @@ local BoardData = require("../src/shared/BoardData")
 local Config = require("../src/shared/Config")
 
 -- Parámetros de medición. Todo lo marcado [SUPOSICIÓN] no sale del código del juego.
-local WALK_SPEED = 16 -- studs/s [SUPOSICIÓN: valor habitual de Humanoid.WalkSpeed; no verificado en la referencia oficial]
+local WALK_SPEED = 16 -- studs/s [medido en Studio el 2026-11-28: Humanoid.WalkSpeed = 16, JumpPower 50]
 local HOP_PAUSE = 0.35 -- s de pausa/salto por casilla [SUPOSICIÓN de diseño]
 local AVG_DECISION_SECONDS = 4 -- s que tarda de media un jugador en tirar el dado [SUPOSICIÓN]
 local TURN_OVERHEAD_SECONDS = 2 -- s de cámara + resolver la casilla por turno [SUPOSICIÓN]
@@ -78,10 +78,28 @@ print(
 
 -- 3. Atajos ---------------------------------------------------------------------------------------
 type Shortcut = { name: string, entry: number, exit: number, path: { number } }
-local shortcuts: { Shortcut } = {
-	{ name = "A", entry = 3, exit = 10, path = { 3, 29, 30, 31, 32, 10 } },
-	{ name = "B", entry = 17, exit = 24, path = { 17, 33, 34, 35, 36, 24 } },
-}
+-- Se deducen de BoardData: cada bifurcación entra al atajo por su último `next` y se sigue hasta
+-- volver a una casilla del anillo (id <= RingTileCount).
+local shortcuts: { Shortcut } = {}
+for _, tile in BoardData do
+	if #tile.next > 1 then
+		local path = { tile.id }
+		local id = tile.next[#tile.next]
+		while id > RING_COUNT do
+			table.insert(path, id)
+			local current = Board.tile(id)
+			assert(current, `falta la casilla {id}`)
+			id = current.next[1]
+		end
+		table.insert(path, id)
+		table.insert(shortcuts, {
+			name = string.char(string.byte("A") + #shortcuts),
+			entry = tile.id,
+			exit = id,
+			path = path,
+		})
+	end
+end
 
 section("Atajos frente al tramo del anillo que saltan")
 for _, shortcut in shortcuts do
@@ -181,7 +199,7 @@ print(
 )
 
 -- Casillas NO consecutivas que quedan cerca (riesgo de solapar las losetas de 6x6).
-local TILE_SIZE = 6 -- studs, lado de la loseta propuesta (ver docs/MAPA.md)
+local TILE_SIZE = Config.Greybox.TileSize.x -- studs, lado de la casilla (cuadrada: x = z)
 local NEAR_LIMIT = 12
 local adjacent: { [string]: boolean } = {}
 for _, tile in BoardData do
@@ -271,7 +289,8 @@ for _, policy in policies do
 	end
 end
 
--- Media con dado uniforme 1..6 (sin sesgo), política anillo (la más larga: caso conservador).
+-- Media con dado uniforme 1..6 (sin sesgo). La política anillo es la ligeramente más rápida
+-- (tomar atajos tarda un poco más en tiradas largas): sus números son un caso casi igual al real.
 local function meanOverDice(byRoll: { [number]: number }): number
 	local sum = 0
 	for roll = DICE_MIN, DICE_MAX do

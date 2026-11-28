@@ -35,6 +35,8 @@ local Config = {
 		ShortcutTileCount = 4,
 		TotalTiles = 36,
 		StartTileId = 1,
+		-- Máximo de pasos que acepta Board.walk de una vez (mayor que cualquier tirada del dado).
+		MaxWalkSteps = 12,
 		-- Separación permitida entre casillas consecutivas (studs). MaxSeparation era 10: los atajos
 		-- rectos ya daban 9,90 por tramo y la cuerda es el camino más corto entre sus extremos fijos
 		-- (3 → 10 y 17 → 24), así que curvarlos para separarlos del anillo alarga cada tramo
@@ -92,9 +94,11 @@ local Config = {
 	},
 
 	-- Reparto de varios jugadores en una misma casilla (lo calcula TileSlots). Un personaje mide
-	-- ≈ 4,75 × 2,91 studs (docs/MAPA.md, sección 5) y la casilla 6×6: no caben sin solaparse, así
-	-- que en partida los jugadores no colisionan entre sí (PlayerCollision) y se colocan en círculo
-	-- alrededor del centro de la casilla.
+	-- ≈ 4,75 × 2,91 studs (docs/MAPA.md, sección 5) y la casilla 6×6: no caben sin solaparse.
+	-- Estado real: HOY solo está implementado que los jugadores no colisionan entre sí
+	-- (PlayerCollision). El reparto en círculo está calculado y probado en TileSlots, pero NINGÚN
+	-- código lo aplica todavía (se usará cuando exista el movimiento por casillas). Ni lo uno ni lo
+	-- otro está probado con varios clientes en Studio.
 	TileSlots = {
 		-- Studs entre el borde de la casilla y el centro del jugador más alejado del centro. El radio
 		-- permitido es min(TileSize.x, TileSize.z) / 2 - EdgeMargin (círculo inscrito: vale con
@@ -106,6 +110,7 @@ local Config = {
 	},
 
 	-- Jugadores sin colisión entre sí durante la partida (PlayerCollisionService, modo Match).
+	-- Implementado, pero sin probar con varios clientes en Studio.
 	PlayerCollision = {
 		-- Grupo de colisión de todas las partes de los personajes: no choca consigo mismo, sí con
 		-- el resto del mundo (Default y cualquier otro grupo).

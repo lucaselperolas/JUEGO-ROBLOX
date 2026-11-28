@@ -140,6 +140,24 @@ return function(runner: Runner.Runner)
 			expectError(tiles, "tiles_too_close")
 		end)
 
+		test("rechaza posiciones no finitas (NaN e infinito)", function()
+			local nan = math.huge - math.huge
+			for _, bad in { nan, math.huge, -math.huge } do
+				for _, axis in { "x", "y", "z" } do
+					local tiles = cloneTiles()
+					local position = findTile(tiles, 6).position
+					position[axis] = bad
+					expectError(tiles, "bad_position")
+				end
+			end
+		end)
+
+		test("rechaza next con ids duplicados", function()
+			local tiles = cloneTiles()
+			findTile(tiles, 6).next = { 7, 7 }
+			expectError(tiles, "duplicate_next")
+		end)
+
 		test("rechaza que falte la casilla de salida", function()
 			local tiles = cloneTiles()
 			findTile(tiles, BoardConfig.StartTileId).id = 1000
@@ -381,11 +399,49 @@ return function(runner: Runner.Runner)
 		end)
 
 		test("el atajo es más corto en pasos que el anillo entre los mismos extremos", function()
-			local shortcutSteps = BoardConfig.ShortcutTileCount + 1
-			-- Por el anillo, de la bifurcación 3 a la unión 10 hay 7 pasos.
-			local ring = Board.walk(3, 7, firstOption)
-			Runner.eq(ring[#ring], 10)
-			Runner.isTrue(shortcutSteps < 7)
+			-- Cuenta los pasos que hacen falta para llegar a la unión 10 desde la bifurcación 3.
+			local function stepsToReach(target: number, choose: ({ number }) -> number): number
+				for steps = 1, BoardConfig.MaxWalkSteps do
+					local path = Board.walk(3, steps, choose)
+					if path[#path] == target then
+						return steps
+					end
+				end
+				error(`no se llega a {target} en {BoardConfig.MaxWalkSteps} pasos`)
+			end
+			local shortcutSteps = stepsToReach(10, lastOption)
+			local ringSteps = stepsToReach(10, firstOption)
+			Runner.eq(ringSteps, 7)
+			Runner.eq(shortcutSteps, BoardConfig.ShortcutTileCount + 1)
+			Runner.isTrue(shortcutSteps < ringSteps)
+		end)
+
+		test("rechaza un nº de pasos no entero, negativo, no finito o excesivo", function()
+			local nan = math.huge - math.huge
+			local invalid = {
+				2.5,
+				-3,
+				-1,
+				nan,
+				math.huge,
+				-math.huge,
+				1e9,
+				BoardConfig.MaxWalkSteps + 1,
+			}
+			for _, steps in invalid do
+				local ok, message = pcall(Board.walk, 5, steps, firstOption)
+				Runner.isFalse(ok, `steps {steps} debería dar error`)
+				Runner.isTrue(
+					string.find(tostring(message), "pasos", 1, true) ~= nil,
+					`mensaje poco claro para steps {steps}: {message}`
+				)
+			end
+		end)
+
+		test("acepta hasta MaxWalkSteps pasos y MaxWalkSteps cubre cualquier tirada", function()
+			Runner.isTrue(BoardConfig.MaxWalkSteps >= Config.Turn.DiceMax)
+			local path = Board.walk(5, BoardConfig.MaxWalkSteps, firstOption)
+			Runner.eq(#path, BoardConfig.MaxWalkSteps + 1)
 		end)
 
 		test("un id inicial inexistente da error", function()
@@ -401,20 +457,26 @@ return function(runner: Runner.Runner)
 		end)
 
 		test("recorre 1 vuelta completa del anillo sin salirse de él", function()
-			local path = Board.walk(
-				1,
-				BoardConfig.RingTileCount,
-				function(options: { number }): number
-					-- Siempre por el anillo: la opción de menor id es la del anillo.
-					local best = options[1]
-					for _, id in options do
-						best = math.min(best, id)
-					end
-					return best
+			local function ringOnly(options: { number }): number
+				-- Siempre por el anillo: la opción de menor id es la del anillo.
+				local best = options[1]
+				for _, id in options do
+					best = math.min(best, id)
 				end
-			)
-			Runner.eq(#path, BoardConfig.RingTileCount + 1)
-			Runner.eq(path[#path], 1)
+				return best
+			end
+			-- Una vuelta (28) supera MaxWalkSteps: se recorre en tramos encadenados.
+			local current = 1
+			local walked = 0
+			while walked < BoardConfig.RingTileCount do
+				local chunk = math.min(BoardConfig.MaxWalkSteps, BoardConfig.RingTileCount - walked)
+				local path = Board.walk(current, chunk, ringOnly)
+				Runner.eq(#path, chunk + 1)
+				current = path[#path]
+				walked += chunk
+			end
+			Runner.eq(walked, BoardConfig.RingTileCount)
+			Runner.eq(current, 1)
 		end)
 
 		test(
