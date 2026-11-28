@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      ROKIT_VERSION: "1.2.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      # Rokit se descarga del release oficial (rojo-rbx/rokit), sin acciones de terceros.
+      - name: Instalar Rokit
+        run: |
+          curl -sSfL -o rokit.zip "https://github.com/rojo-rbx/rokit/releases/download/v${ROKIT_VERSION}/rokit-${ROKIT_VERSION}-linux-x86_64.zip"
+          unzip -q rokit.zip -d rokit-bin
+          chmod +x rokit-bin/rokit
+          ./rokit-bin/rokit self-install
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+
+      - name: Instalar herramientas fijadas en rokit.toml
+        run: rokit install --no-trust-check
+
+      - name: Formato (StyLua)
+        run: stylua --check src
+
+      - name: Lint (Selene)
+        run: selene src
+
+      - name: Build (Rojo)
+        run: rojo build -o build.rbxl
+
+      # Los tests se añaden en la Fase 2 (Lune / Jest Roblox).

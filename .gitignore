@@ -4,6 +4,10 @@ ServerPackages/
 DevPackages/
 sourcemap.json
 build/
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
 *.rbxl.lock
 *.rbxlx.lock
 

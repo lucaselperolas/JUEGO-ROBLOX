@@ -13,6 +13,11 @@ Proyecto de Roblox con Rojo + Luau (`--!strict`) y assets 3D low-poly desde Blen
 - Antes de `git push`, PR o publicar en Roblox: mostrar qué se sube y esperar confirmación.
 - Límites de assets: 20 000 triángulos y 2 048 studs por lado.
 
-## Comandos (se completarán en la Fase 0)
+## Estructura
+- `src/shared` · `src/server` · `src/client` (sincronizados por Rojo, ver `default.project.json`)
+- `assets/` fuentes FBX/PNG · `blender/` `.blend` (LFS) · `docs/` · `tests/`
+
+## Comandos
 - Build: `rojo build -o build.rbxl`
 - Lint: `selene src` · Formato: `stylua --check src`
+- Herramientas fijadas en `rokit.toml` (instalar con `rokit install`)

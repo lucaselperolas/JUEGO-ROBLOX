@@ -1,0 +1,9 @@
+[package]
+name = "lucaselperolas/juego-roblox"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+[dependencies]
+# Se añadirán en la Fase 6 tras revisar cada librería (Trove, Blink...).
