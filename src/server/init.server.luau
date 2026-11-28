@@ -25,6 +25,8 @@ if mode == "Lobby" then
 	table.insert(modules, require(Services:WaitForChild("LobbyService") :: ModuleScript))
 elseif mode == "Match" then
 	table.insert(modules, require(Services:WaitForChild("BoardBuilderService") :: ModuleScript))
+	-- Varios jugadores comparten casilla: no chocan entre sí durante la partida.
+	table.insert(modules, require(Services:WaitForChild("PlayerCollisionService") :: ModuleScript))
 	table.insert(modules, require(Services:WaitForChild("MatchRunnerService") :: ModuleScript))
 else
 	warn("[Server] Servidor VIP no soportado todavía (ADR-0001): no se arranca ningún servicio.")

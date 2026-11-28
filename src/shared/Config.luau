@@ -91,6 +91,27 @@ local Config = {
 		},
 	},
 
+	-- Reparto de varios jugadores en una misma casilla (lo calcula TileSlots). Un personaje mide
+	-- ≈ 4,75 × 2,91 studs (docs/MAPA.md, sección 5) y la casilla 6×6: no caben sin solaparse, así
+	-- que en partida los jugadores no colisionan entre sí (PlayerCollision) y se colocan en círculo
+	-- alrededor del centro de la casilla.
+	TileSlots = {
+		-- Studs entre el borde de la casilla y el centro del jugador más alejado del centro. El radio
+		-- permitido es min(TileSize.x, TileSize.z) / 2 - EdgeMargin (círculo inscrito: vale con
+		-- cualquier giro de la casilla).
+		EdgeMargin = 0.5,
+		-- Distancia deseada entre jugadores vecinos (studs). Si con muchos jugadores no cabe dentro
+		-- del radio permitido, se usa el radio máximo y la separación es la que permita el círculo.
+		PreferredSpacing = 2.5,
+	},
+
+	-- Jugadores sin colisión entre sí durante la partida (PlayerCollisionService, modo Match).
+	PlayerCollision = {
+		-- Grupo de colisión de todas las partes de los personajes: no choca consigo mismo, sí con
+		-- el resto del mundo (Default y cualquier otro grupo).
+		GroupName = "MatchPlayers",
+	},
+
 	-- Solo para desarrollo en Studio. El servidor lo usa únicamente si RunService:IsStudio();
 	-- en el juego publicado se ignora siempre.
 	Dev = {

@@ -179,6 +179,39 @@ return function(runner: Runner.Runner)
 			Runner.eq(counts.Star, 5)
 		end)
 
+		test("cada atajo tiene exactamente 1 Star y 1 Loss (riesgo y recompensa)", function()
+			for shortcut = 1, BoardConfig.ShortcutCount do
+				local firstId = BoardConfig.RingTileCount
+					+ (shortcut - 1) * BoardConfig.ShortcutTileCount
+					+ 1
+				local counts: { [string]: number } = {}
+				for id = firstId, firstId + BoardConfig.ShortcutTileCount - 1 do
+					local tile = Board.tile(id)
+					assert(tile, `falta la casilla {id}`)
+					counts[tile.kind] = (counts[tile.kind] or 0) + 1
+				end
+				Runner.eq(counts.Star or 0, 1, `Star en el atajo {shortcut}`)
+				Runner.eq(counts.Loss or 0, 1, `Loss en el atajo {shortcut}`)
+			end
+		end)
+
+		test("las Star del anillo distan al menos 4 casillas entre sí (circular)", function()
+			local stars: { number } = {}
+			for id = 1, BoardConfig.RingTileCount do
+				local tile = Board.tile(id)
+				assert(tile, `falta la casilla {id}`)
+				if tile.kind == "Star" then
+					table.insert(stars, id)
+				end
+			end
+			Runner.isTrue(#stars >= 2, `pocas Star en el anillo: {#stars}`)
+			for index, id in stars do
+				local nextStar = stars[index % #stars + 1]
+				local gap = (nextStar - id) % BoardConfig.RingTileCount
+				Runner.isTrue(gap >= 4, `Star {id} y {nextStar} a {gap} casillas`)
+			end
+		end)
+
 		test("la salida es la casilla 1 y es Neutral", function()
 			local start = Board.tile(BoardConfig.StartTileId)
 			assert(start, "falta la salida")

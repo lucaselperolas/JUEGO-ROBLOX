@@ -40,7 +40,7 @@ local BoardData: { Tile } = {
 	{ id = 9, kind = "Coins", position = { x = -7.79, y = 0, z = 34.12 }, next = { 10 } },
 	{ id = 10, kind = "Event", position = { x = -15.19, y = 0, z = 31.53 }, next = { 11 } },
 	{ id = 11, kind = "Coins", position = { x = -21.82, y = 0, z = 27.36 }, next = { 12 } },
-	{ id = 12, kind = "Loss", position = { x = -27.36, y = 0, z = 21.82 }, next = { 13 } },
+	{ id = 12, kind = "Event", position = { x = -27.36, y = 0, z = 21.82 }, next = { 13 } },
 	{ id = 13, kind = "Coins", position = { x = -31.53, y = 0, z = 15.19 }, next = { 14 } },
 	{ id = 14, kind = "Star", position = { x = -34.12, y = 0, z = 7.79 }, next = { 15 } },
 	{ id = 15, kind = "Event", position = { x = -35, y = 0, z = 0 }, next = { 16 } },
@@ -56,7 +56,7 @@ local BoardData: { Tile } = {
 	{ id = 25, kind = "Coins", position = { x = 21.82, y = 0, z = -27.36 }, next = { 26 } },
 	{ id = 26, kind = "Loss", position = { x = 27.36, y = 0, z = -21.82 }, next = { 27 } },
 	{ id = 27, kind = "Coins", position = { x = 31.53, y = 0, z = -15.19 }, next = { 28 } },
-	{ id = 28, kind = "Star", position = { x = 34.12, y = 0, z = -7.79 }, next = { 1 } },
+	{ id = 28, kind = "Event", position = { x = 34.12, y = 0, z = -7.79 }, next = { 1 } },
 }
 
 -- Posiciones de `count` casillas repartidas a igual paso sobre un arco de circunferencia que va
@@ -97,9 +97,12 @@ local function arcPositions(
 end
 
 -- Atajos: bifurcación, unión y tipos de sus casillas en orden (ids consecutivos tras el anillo).
+-- Riesgo y recompensa: cada atajo lleva exactamente una Star y una Loss (BoardSpec lo exige).
+-- Para mantener Config.Board.KindCounts, la Loss del atajo A salió de la casilla 12 del anillo
+-- (ahora Event) y la Star del atajo B, de la 28 (ahora Event).
 local SHORTCUTS: { { from: number, to: number, kinds: { TileKind } } } = {
-	{ from = 3, to = 10, kinds = { "Coins", "Event", "Star", "Coins" } },
-	{ from = 17, to = 24, kinds = { "Coins", "Loss", "Event", "Coins" } },
+	{ from = 3, to = 10, kinds = { "Coins", "Loss", "Star", "Coins" } },
+	{ from = 17, to = 24, kinds = { "Coins", "Loss", "Star", "Coins" } },
 }
 
 for _, shortcut in SHORTCUTS do
