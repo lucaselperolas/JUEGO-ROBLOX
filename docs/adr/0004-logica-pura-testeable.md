@@ -43,3 +43,7 @@ Estado actual en `src/shared`:
 
 - ADR-0003 (capas), ADR-0006 (valores en `Config`).
 - Fuentes: `src/shared/MatchStateMachine.luau`, `src/shared/TurnOrder.luau`, `docs/GDD.md` sección 10.
+
+## Actualización 2026-11-28
+
+Nota posterior; el texto anterior se conserva tal como se aceptó. La advertencia de «tests/ aún no figuraba en git» ya no aplica: `tests/` está en git y se ejecuta en CI (`lune run tests/run`). La lógica pura cubierta incluye ahora también el tablero (`Board`, `BoardData`, `GreyboxLayout`) y el reparto en casilla (`TileSlots`).

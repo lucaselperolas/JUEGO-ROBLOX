@@ -117,7 +117,7 @@ Lectura: el atajo ahorra **casillas**, no distancia. Casi toda la ventaja es que
 
 ### Tiempos de desplazamiento
 
-Supuestos: WalkSpeed 16 studs/s (**medido en Studio**) y **[SUPOSICIÓN]** pausa de 0,35 s por casilla (salto). Media sobre las 36 casillas de salida con la política "siempre por el anillo" (conservadora: es la que más tarda en tiradas largas); entre paréntesis el total medio si se toma siempre el atajo en las bifurcaciones.
+Supuestos: WalkSpeed 16 studs/s (**medido en Studio**) y **[SUPOSICIÓN]** pausa de 0,35 s por casilla (salto). Media sobre las 36 casillas de salida con la política "siempre por el anillo" (es la ligeramente más rápida: tomar atajos tarda un poco más en tiradas largas, hasta +0,18 s con tirada 6); entre paréntesis el total medio si se toma siempre el atajo en las bifurcaciones.
 
 | Tirada | Studs medios | Caminar (s) | Pausas (s) | Total medio (s) | Mín (s) | Máx (s) |
 |---|---|---|---|---|---|---|
@@ -157,10 +157,10 @@ Fijo de `Config.Match`: cuenta atrás 5 s + resultados 5 s × 6 rondas + resulta
 | Puerta / techo / camino mínimo (guía de la skill) | puerta 4×7, techo 10-14, camino ≥ 6 studs | guía de skill, no oficial |
 
 **Por qué las casillas miden 6×6** (coincide con `Config.Greybox.TileSize`):
-- ~~Caben 9 personajes en una cuadrícula 3×3 de 2×2 studs.~~ **Falso tras medir en Studio:** un personaje ocupa ≈ 4,75 × 2,91 studs, así que en una casilla de 6×6 solo cabe uno sin solaparse. **Solución adoptada:** durante la partida los jugadores no colisionan entre sí y se reparten alrededor de la casilla.
+- ~~Caben 9 personajes en una cuadrícula 3×3 de 2×2 studs.~~ **Falso tras medir en Studio:** un personaje ocupa ≈ 4,75 × 2,91 studs, así que en una casilla de 6×6 solo cabe uno sin solaparse. **Solución adoptada (estado real):** HOY solo está implementado que los jugadores **no colisionan entre sí**; el reparto en círculo dentro de la casilla está calculado y probado en `TileSlots`, pero **ningún código lo aplica todavía** (se usará cuando exista el movimiento por casillas). Hasta entonces, los avatares no se reparten por la casilla.
   - `PlayerCollisionService` (servidor, solo en modo Match) registra en `workspace` el grupo de colisión `Config.PlayerCollision.GroupName` (`"MatchPlayers"`), lo hace no colisionable consigo mismo (sí con el tablero y el resto del mundo) y lo asigna a toda `BasePart` de cada personaje, también a las que se añaden después (accesorios) y en cada respawn.
-  - `TileSlots` (lógica pura, `src/shared`) da las posiciones: con 1 jugador el centro; con 2-8, un círculo alrededor del centro con el hueco 1 delante de la casilla, vecinos a `Config.TileSlots.PreferredSpacing` = 2,5 studs y sin pasar del radio permitido (lado menor / 2 − `EdgeMargin` 0,5 = 2,5 studs). Con 8 jugadores el radio llega a ese máximo y los vecinos quedan a ≈ 1,91 studs: los avatares se solapan visualmente, pero no se empujan.
-  - **Sin probar en Studio** todavía: hay que comprobarlo con varios clientes (Test → Servidor local).
+  - `TileSlots` (lógica pura, `src/shared`; **sin consumidor todavía**, solo tests con Lune) da las posiciones: con 1 jugador el centro; con 2-8, un círculo alrededor del centro con el hueco 1 delante de la casilla, vecinos a `Config.TileSlots.PreferredSpacing` = 2,5 studs y sin pasar del radio permitido (lado menor / 2 − `EdgeMargin` 0,5 = 2,5 studs). Con 8 jugadores el radio llega a ese máximo y los vecinos quedan a ≈ 1,91 studs: los avatares se solapan visualmente, pero no se empujan.
+  - **Sin probar en Studio** (ni la ausencia de colisión entre jugadores ni, cuando exista, el reparto): hay que comprobarlo con varios clientes (Test → Servidor local).
 - Es algo más de una altura de personaje (≈ 5 studs) por lado: se lee desde la cámara de turnos y se distingue el tipo de casilla desde lejos.
 - Un camino de 6+ studs es la guía de la skill para pasillos que no agobian.
 
@@ -171,7 +171,7 @@ Fijo de `Config.Match`: cuenta atrás 5 s + resultados 5 s × 6 rondas + resulta
 
 ## 6. Zonas y puntos de interés propuestos
 
-Propuesta de decorado para la isla de juguete del GDD (arena, palmeras, casitas de bloques), con materiales de madera, fieltro y arcilla y luz cálida. Solo ideas y primitivas (partes y mallas propias, sin assets de terceros). El anillo ocupa un círculo de radio 35 studs: el interior libre alcanza ≈ 15,8 studs de radio (los atajos llegan hasta 18,77 menos medio lado de casilla), y alrededor queda el borde de la isla.
+Propuesta de decorado para la isla de juguete del GDD (arena, palmeras, casitas de bloques), con materiales de madera, fieltro y arcilla y luz cálida. Solo ideas y primitivas (partes y mallas propias, sin assets de terceros). El anillo ocupa un círculo de radio 35 studs: el interior libre alcanza ≈ 14,5 studs de radio (los atajos llegan hasta 18,77 y una casilla de 6×6 girada como sea sobresale hasta media diagonal, 3·√2 ≈ 4,24: 18,77 − 4,24 ≈ 14,5), y alrededor queda el borde de la isla (las esquinas exteriores del anillo llegan a 35 + 4,24 ≈ 39,2).
 
 | Zona | Casillas | Idea de decorado | Qué aporta al juego |
 |---|---|---|---|
@@ -179,8 +179,8 @@ Propuesta de decorado para la isla de juguete del GDD (arena, palmeras, casitas 
 | Pueblo de bloques | 8 a 14 | Casitas de bloques de colores apagados con tejados de fieltro, una plazoleta con farolillos cálidos en la casilla 8 (Star). | Zona de mayor densidad de Coins: ambiente más "vivo" y farolas cálidas para el atardecer. |
 | Cala y puente | 15 a 21 | Laguna de agua suave dentro del anillo, un embarcadero de tablones, juncos y luciérnagas (partículas discretas). Bifurcación B en la casilla 17. | Zona tranquila; el atajo B cruza por un puente de madera. Casilla 15 (Event) con una fogata de bloques. |
 | Colina del faro | 22 a 27 | Una colina baja de "fieltro" con un faro de bloques, hojas que caen, rocas de arcilla; la casilla 22 (Star) a sus pies. | Hito visual para orientar la cámara; posición ideal para la Star más lejana al inicio. |
-| Plaza central | interior, r < 15 | Fuente o volcán de juguete de arcilla en el centro, con un anillo de arena; los atajos A y B pasan por el borde como arcos. | Punto de referencia desde cualquier casilla; el interior no tiene casillas, solo decorado y la cámara general de resultados. |
-| Borde de isla | r > 38 | Arena en pendiente suave, palmeras y rocas pequeñas, mar plano alrededor; la base del greybox sobresale `Config.Greybox.BaseMargin` = 15 studs del anillo. | Delimita el mapa para que nadie se salga; la cámara de vuelo queda dentro de unos 100 studs de diámetro. |
+| Plaza central | interior, r < 14,5 | Fuente o volcán de juguete de arcilla en el centro, con un anillo de arena; los atajos A y B pasan por el borde como arcos. | Punto de referencia desde cualquier casilla; el interior no tiene casillas, solo decorado y la cámara general de resultados. |
+| Borde de isla | r > 39,2 | Arena en pendiente suave, palmeras y rocas pequeñas, mar plano alrededor; la base del greybox sobresale `Config.Greybox.BaseMargin` = 15 studs del anillo. | Delimita el mapa para que nadie se salga; la cámara de vuelo queda dentro de unos 100 studs de diámetro. |
 
 Notas de decorado:
 - Mantener libres los 6×6 studs de cada casilla y los conectores (nada que sobresalga ni tape el hueco).
@@ -192,7 +192,7 @@ Notas de decorado:
 - **Partida demasiado larga con 8 jugadores.** Con el límite de 10 s por turno, el tablero por ronda son ≈ 2,00 min en el peor caso. La partida entera (17,26 min con minijuegos de 45 s) está en el límite alto del objetivo si todos agotan el turno, y con minijuegos de 60 s pasaría de 20 min. Mitigación: tirar solo cuando se agote el tiempo, límite de turno ajustable por `Config.Turn.TimeLimitSeconds`, menos sobrecarga entre turnos.
 - **Espera en turnos.** Cada jugador espera 7 turnos ajenos (≈ 15 s cada uno en el peor caso) ≈ 105 s entre su turno y el siguiente en cada ronda. Mitigación del GDD: emotes, reacciones y pronóstico con monedas; cámara que sigue al activo con transiciones cortas.
 - **Casillas de atajo cerca del anillo (corregido en datos).** Con los atajos curvados, las casillas 4 y 29 están a 9,88 studs (antes 6,17), igual que 9-32, 18-33 y 23-36; ningún otro par no enlazado baja de 12 studs. `Board.validate` exige ahora `Config.Board.MinTileClearance` = 9,5 entre casillas no enlazadas (error `tiles_too_close`). Aun así, revisar en Studio que el atajo no parezca pisable desde el anillo.
-- **Estimación basada en suposiciones.** La decisión media (4 s), la sobrecarga por turno (2 s), la pausa de 0,35 s y el WalkSpeed de 16 no están verificados; hay que medirlos en Studio con jugadores reales antes de decidir la duración de los minijuegos.
+- **Estimación basada en suposiciones.** La decisión media (4 s), la sobrecarga por turno (2 s), y la pausa de 0,35 s no están verificadas (el WalkSpeed de 16 sí se midió en Studio el 2026-11-28, junto con JumpPower 50 y el personaje ≈ 4,75 × 5,57 × 2,91 studs); hay que medirlas en Studio con jugadores reales antes de decidir la duración de los minijuegos.
 - **Diseño del atajo.** El atajo ahorra solo 2 casillas y 2,87 studs; si se quiere que sea una decisión importante, hace falta valor dentro del atajo. Equilibrado en `BoardData` (respetando `KindCounts`): cada atajo lleva una Star y una Loss (riesgo y recompensa). Falta comprobar en partidas reales si basta para que la decisión pese.
 
 ## 8. Qué comprobar al recorrerlo en Studio
@@ -200,10 +200,10 @@ Notas de decorado:
 1. Con `rojo serve` (o `build.rbxl`), la salida en la casilla 1 (x = 35, z = 0) y la fila 1 → 28 en sentido horario visto desde arriba.
 2. Medir el `WalkSpeed` por defecto y la altura/anchura del personaje (`print`), y confirmar las cifras de la sección 5.
 3. Recorrer una vuelta completa a pie y cronometrar (esperado ≈ 13,71 s sin pausas a 16 studs/s) y un atajo (≈ 51,99 studs).
-4. Ver desde la cámara de turnos si las casillas de 6×6 se distinguen por color y si los jugadores repartidos con `TileSlots` (hasta 8 por casilla, sin colisión entre ellos) se distinguen.
+4. Ver desde la cámara de turnos si las casillas de 6×6 se distinguen por color y, cuando exista el movimiento por casillas que aplique `TileSlots` (hoy no se usa), si los jugadores repartidos (hasta 8 por casilla) se distinguen; mientras tanto, comprobar con varios clientes que no colisionan entre sí.
 5. Comprobar los extremos de los atajos: 3 → 29 / 32 → 10 y 17 → 33 / 36 → 24 (casillas cercanas a 9,88 studs: 4-29, 9-32, 18-33, 23-36).
 6. Que las bifurcaciones 3 y 17 se vean y se entiendan (casilla Neutral, `next[1]` sigue el anillo, `next[2]` entra al atajo).
-7. Que el centro quede libre (≈ 15,8 studs de radio) para el decorado y que nada del decorado tape casillas.
+7. Que el centro quede libre (≈ 14,5 studs de radio) para el decorado y que nada del decorado tape casillas.
 8. Cronometrar un turno completo con 2 y con 8 jugadores para ajustar la sobrecarga y la espera real.
 9. Rendimiento en móvil con el decorado de las zonas de la sección 6 (presupuesto de triángulos).
 
@@ -218,5 +218,5 @@ Playtest de `build.rbxl` con `Config.Dev.ForceMode = "Match"` (solo Studio):
 **Sin comprobar todavía:** vuelta cronometrada a pie, una partida con 2 y con 8 jugadores (Test → Servidor local con varios clientes) y rendimiento en móvil.
 
 **Problemas encontrados:**
-1. Varios jugadores no caben en una casilla de 6×6 sin chocar (ver sección 5). *Abordado en código (sin colisión entre jugadores + `TileSlots`); pendiente de probar en Studio.*
+1. Varios jugadores no caben en una casilla de 6×6 sin chocar (ver sección 5). *Abordado en parte: ya está en código la ausencia de colisión entre jugadores (`PlayerCollisionService`); el reparto en círculo (`TileSlots`) está calculado y probado pero aún no se aplica. Ambos pendientes de probar con varios clientes en Studio.*
 2. Los atajos están desequilibrados: el A tiene una estrella (31) y el B solo una pérdida (34). *Corregido en datos: cada atajo tiene 1 Star y 1 Loss (sección 2).*

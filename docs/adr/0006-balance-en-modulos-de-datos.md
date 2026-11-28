@@ -37,3 +37,7 @@ Estado actual: `src/shared/Config.luau` (`--!strict`) contiene `Match` (`MinPlay
 
 - ADR-0003 (capas), ADR-0004 (lógica pura).
 - Fuentes: `src/shared/Config.luau`, `docs/GDD.md` secciones 4 y 6.
+
+## Actualización 2026-11-28
+
+Nota posterior; el texto anterior se conserva tal como se aceptó. «Estado actual» ya no se limita a `Match` y `Turn`: `src/shared/Config.luau` incluye además `Board`, `Greybox`, `Dev`, `TileSlots` y `PlayerCollision`. Los tests y los servicios siguen leyendo de `Config`; `Config.Dev.ForceMode` solo lo usa el servidor si `RunService:IsStudio()`.
