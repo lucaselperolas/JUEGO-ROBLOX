@@ -107,7 +107,7 @@ Lectura: el atajo ahorra **casillas**, no distancia. Casi toda la ventaja es que
 
 ### Tiempos de desplazamiento
 
-Supuestos **[SUPOSICIÓN]**: WalkSpeed 16 studs/s y pausa de 0,35 s por casilla (salto). Media sobre las 36 casillas de salida con la política "siempre por el anillo" (conservadora: es la que más tarda en tiradas largas); entre paréntesis el total medio si se toma siempre el atajo en las bifurcaciones.
+Supuestos: WalkSpeed 16 studs/s (**medido en Studio**) y **[SUPOSICIÓN]** pausa de 0,35 s por casilla (salto). Media sobre las 36 casillas de salida con la política "siempre por el anillo" (conservadora: es la que más tarda en tiradas largas); entre paréntesis el total medio si se toma siempre el atajo en las bifurcaciones.
 
 | Tirada | Studs medios | Caminar (s) | Pausas (s) | Total medio (s) | Mín (s) | Máx (s) |
 |---|---|---|---|---|---|---|
@@ -141,13 +141,13 @@ Fijo de `Config.Match`: cuenta atrás 5 s + resultados 5 s × 6 rondas + resulta
 
 | Dato | Valor | Estado |
 |---|---|---|
-| Altura de un personaje R15 por defecto | ≈ 5 studs (la skill `roblox-building` da "Player ~5 studs") | NO VERIFICADO en la documentación oficial |
-| Anchura del torso | ≈ 2 studs | NO VERIFICADO en la documentación oficial |
-| `Humanoid.WalkSpeed` por defecto | 16 studs/s | NO VERIFICADO: la referencia de `Humanoid` en create.roblox.com no muestra el valor por defecto; se usa 16 por ser el habitual y el pedido. Comprobar con `print(humanoid.WalkSpeed)` en Studio |
+| Tamaño de un personaje (caja envolvente) | 4,75 × 5,57 × 2,91 studs (ancho con brazos × alto × fondo) | **MEDIDO en Studio** (2026-11-28, `Character:GetExtentsSize()` con un avatar real; varía según avatar y accesorios) |
+| `Humanoid.WalkSpeed` por defecto | 16 studs/s | **MEDIDO en Studio** (2026-11-28) |
+| `Humanoid.JumpPower` por defecto | 50 (`UseJumpPower = true`) | **MEDIDO en Studio** (2026-11-28) |
 | Puerta / techo / camino mínimo (guía de la skill) | puerta 4×7, techo 10-14, camino ≥ 6 studs | guía de skill, no oficial |
 
 **Por qué las casillas miden 6×6** (coincide con `Config.Greybox.TileSize`):
-- Una casilla de 6×6 se divide en una cuadrícula de 3×3 celdas de 2×2 studs (la anchura de un personaje): caben **9 personajes**, y la partida admite 8, así que todos pueden coincidir en la misma casilla sin solaparse (se coloca cada ficha en una celda).
+- ~~Caben 9 personajes en una cuadrícula 3×3 de 2×2 studs.~~ **Falso tras medir en Studio:** un personaje ocupa ≈ 4,75 × 2,91 studs, así que en una casilla de 6×6 solo cabe uno sin solaparse. **Problema abierto:** varios jugadores en la misma casilla se empujan o se apilan. Soluciones a decidir: que los jugadores no colisionen entre sí durante la partida (grupos de colisión) y se repartan alrededor de la casilla, o fichas más pequeñas que el avatar.
 - Es algo más de una altura de personaje (≈ 5 studs) por lado: se lee desde la cámara de turnos y se distingue el tipo de casilla desde lejos.
 - Un camino de 6+ studs es la guía de la skill para pasillos que no agobian.
 
@@ -193,3 +193,17 @@ Notas de decorado:
 7. Que el centro quede libre (≈ 15,8 studs de radio) para el decorado y que nada del decorado tape casillas.
 8. Cronometrar un turno completo con 2 y con 8 jugadores para ajustar la sobrecarga y la espera real.
 9. Rendimiento en móvil con el decorado de las zonas de la sección 6 (presupuesto de triángulos).
+
+## 9. Resultado de la prueba en Studio (2026-11-28)
+
+Playtest de `build.rbxl` con `Config.Dev.ForceMode = "Match"` (solo Studio):
+- Salida: `[Server] Modo forzado por Config.Dev.ForceMode: Match`, `[Server] JUEGO-ROBLOX arrancado en modo Match`, `[Board] Greybox creado: 75 partes` (36 casillas + 38 conectores + disco base) y `[Client] JUEGO-ROBLOX arrancado`. Sin errores de nuestro código.
+- El jugador aparece sobre la casilla verde de salida.
+- Vista cenital: anillo completo y los dos atajos curvados hacia el centro; **ninguna casilla se toca**.
+- Medido: `WalkSpeed` 16, `JumpPower` 50, personaje ≈ 4,75 × 5,57 × 2,91 studs.
+
+**Sin comprobar todavía:** vuelta cronometrada a pie, una partida con 2 y con 8 jugadores (Test → Servidor local con varios clientes) y rendimiento en móvil.
+
+**Problemas encontrados:**
+1. Varios jugadores no caben en una casilla de 6×6 sin chocar (ver sección 5).
+2. Los atajos están desequilibrados: el A tiene una estrella (31) y el B solo una pérdida (34).
