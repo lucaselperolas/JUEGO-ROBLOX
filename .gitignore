@@ -1,0 +1,23 @@
+# Dependencias y generados
+Packages/
+ServerPackages/
+DevPackages/
+sourcemap.json
+build/
+*.rbxl.lock
+*.rbxlx.lock
+
+# Secretos
+.env
+.env.*
+*.key
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Blender
+*.blend1
+*.blend@
