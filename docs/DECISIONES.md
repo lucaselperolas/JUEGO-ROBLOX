@@ -1,0 +1,24 @@
+# Registro de decisiones
+
+Formato: decisión · alternativas · motivo. Fecha de las decisiones: 2026-11-28.
+
+## Proceso y herramientas
+- **Toolchain con Rokit** (Rojo 7.7.1, Wally, Selene, StyLua, Lune, luau-lsp) · alternativas: instalar a mano · Motivo: versiones fijadas en `rokit.toml` y CI reproducible.
+- **CI sin acciones de terceros** (Rokit descargado del release oficial) · alternativas: action de terceros sin revisar · Motivo: regla de no instalar a ciegas.
+- **Skills instaladas (46, todas gratuitas, MIT/Apache)** en `~/.claude/skills`, fuera del repo: 23 de `EL4CTEO/roblox-skills`, `roblox-building`, 8 de `blender-skills` y 14 de la biblioteca genérica · Descartadas: `MSayib/roblox-dev-skill` (solapa), MCP de Blender (se decide en la Fase 4), Trove/ProfileStore/Blink/Fusion (Fases 6–7).
+- **Repo público** por decisión del autor, tras revisar que no hay secretos.
+
+## Concepto
+- **Juego de fiesta con tablero y minijuegos** · alternativas: obby cooperativo, supervivencia por oleadas, tycoon-roguelite, criador de dragones · Motivo: elección del autor. Los dragones pasan al backlog.
+- **Hasta 8 jugadores** · alternativas: 4, 2–6 · Motivo: elección del autor; condiciona el ritmo de turnos.
+- **Turnos individuales con límite de 10 s** · alternativas: ronda simultánea, equipos de 2 · Motivo: elección del autor (fidelidad al formato); se mitiga la espera con reacciones y pronóstico.
+- **Servidores: un place con dos modos (lobby y partida)** · alternativas: dos places, un servidor = una partida · Motivo: un solo despliegue y servidores reservados reales con salas por código. *A verificar en la Fase 2.*
+- **Catálogo de 12 minijuegos para el lanzamiento, hito de 6** · alternativas: pocos minijuegos · Motivo: petición del autor de que se sienta completo; hito intermedio para probar pronto.
+- **Identidad visual: diorama acogedor** · alternativas: papercraft, libro de cuentos, cartoon genérico · Motivo: único, relajante y viable en Roblox.
+- **Monetización solo cosmética y de comodidad, sin ventajas** · alternativas: ventajas de pago, cofres aleatorios · Motivo: en un juego de fiesta la ventaja de pago rompe la partida; los cofres exigen probabilidades visibles y vía gratuita.
+- **Sin elementos de Nintendo** · Motivo: propiedad intelectual; Roblox retira juegos que la infringen. Se conservan las mecánicas y el formato como inspiración.
+
+## Pendientes de verificar
+- Requisitos de edad y ajustes de la voz (documentación oficial).
+- Servidores reservados al mismo place: apertura y tiempos de espera.
+- Rendimiento de profundidad de campo y luz en móvil de gama baja.
