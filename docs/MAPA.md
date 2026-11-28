@@ -50,7 +50,7 @@ Posición en studs (y = 0 es la cara superior del suelo de la casilla). `next` e
 | 9 | Coins | -7,79 | 34,12 | 10 |
 | 10 | Event (unión A) | -15,19 | 31,53 | 11 |
 | 11 | Coins | -21,82 | 27,36 | 12 |
-| 12 | Loss | -27,36 | 21,82 | 13 |
+| 12 | Event | -27,36 | 21,82 | 13 |
 | 13 | Coins | -31,53 | 15,19 | 14 |
 | 14 | Star | -34,12 | 7,79 | 15 |
 | 15 | Event | -35,00 | 0,00 | 16 |
@@ -66,17 +66,27 @@ Posición en studs (y = 0 es la cara superior del suelo de la casilla). `next` e
 | 25 | Coins | 21,82 | -27,36 | 26 |
 | 26 | Loss | 27,36 | -21,82 | 27 |
 | 27 | Coins | 31,53 | -15,19 | 28 |
-| 28 | Star | 34,12 | -7,79 | 1 |
+| 28 | Event | 34,12 | -7,79 | 1 |
 | 29 | Coins (atajo A) | 21,19 | 14,10 | 30 |
-| 30 | Event (atajo A) | 10,86 | 15,31 | 31 |
+| 30 | Loss (atajo A) | 10,86 | 15,31 | 31 |
 | 31 | Star (atajo A) | 1,05 | 18,74 | 32 |
 | 32 | Coins (atajo A) | -7,78 | 24,24 | 10 |
 | 33 | Coins (atajo B) | -21,19 | -14,10 | 34 |
 | 34 | Loss (atajo B) | -10,86 | -15,31 | 35 |
-| 35 | Event (atajo B) | -1,05 | -18,74 | 36 |
+| 35 | Star (atajo B) | -1,05 | -18,74 | 36 |
 | 36 | Coins (atajo B) | 7,78 | -24,24 | 24 |
 
-Reparto (`Config.Board.KindCounts`): 16 Coins, 5 Loss, 7 Event, 5 Star, 3 Neutral (salida y las dos bifurcaciones). Contenido de los atajos: el A tiene 2 Coins, 1 Event y 1 Star; el B tiene 2 Coins, 1 Event y 1 Loss (sin Star).
+Reparto (`Config.Board.KindCounts`): 16 Coins, 5 Loss, 7 Event, 5 Star, 3 Neutral (salida y las dos bifurcaciones). Contenido de los atajos (riesgo y recompensa): cada uno tiene 2 Coins, 1 Loss y 1 Star (A: Loss 30, Star 31; B: Loss 34, Star 35); `BoardSpec` exige exactamente 1 Star y 1 Loss por atajo. Para conservar el reparto, la Loss del atajo A salió de la casilla 12 y la Star del atajo B de la 28 (las dos pasan a Event). Por tipo:
+
+| Tipo | Anillo | Atajo A | Atajo B | Total |
+|---|---|---|---|---|
+| Coins | 12 (2, 4, 6, 9, 11, 13, 16, 18, 20, 23, 25, 27) | 2 (29, 32) | 2 (33, 36) | 16 |
+| Loss | 3 (5, 19, 26) | 1 (30) | 1 (34) | 5 |
+| Event | 7 (7, 10, 12, 15, 21, 24, 28) | 0 | 0 | 7 |
+| Star | 3 (8, 14, 22) | 1 (31) | 1 (35) | 5 |
+| Neutral | 3 (1, 3, 17) | 0 | 0 | 3 |
+
+Las Star del anillo (8, 14, 22) quedan a 6, 8 y 14 casillas entre sí (vuelta circular; `BoardSpec` exige al menos 4). Las 8 y 22 están en los tramos que saltan los atajos A y B: quien toma el atajo cambia esa Star del anillo por la del atajo y la Loss que la acompaña.
 
 ## 3. Medidas del tablero (salida del script)
 
@@ -103,7 +113,7 @@ Reparto (`Config.Board.KindCounts`): 16 Coins, 5 Loss, 7 Event, 5 Star, 3 Neutra
 | Ahorro | 2 casillas, 2,87 studs (5,2 %) | 2 casillas, 2,87 studs (5,2 %) |
 | Ahorro en tiempo (con pausas) | 0,88 s | 0,88 s |
 
-Lectura: el atajo ahorra **casillas**, no distancia. Casi toda la ventaja es que se avanzan 2 casillas más hacia la meta con la misma tirada; el gasto de studs apenas cambia (2,87 studs). Por eso el atractivo debe venir de lo que hay en el atajo, no del tiempo de camino. Hoy los dos atajos no son equivalentes: el A lleva una Star (31) y el B una Loss (34) y ninguna Star, así que el B es menos tentador.
+Lectura: el atajo ahorra **casillas**, no distancia. Casi toda la ventaja es que se avanzan 2 casillas más hacia la meta con la misma tirada; el gasto de studs apenas cambia (2,87 studs). Por eso el atractivo debe venir de lo que hay en el atajo, no del tiempo de camino. Los dos atajos son equivalentes en contenido: cada uno lleva una Star y una Loss (A: 31 y 30; B: 35 y 34).
 
 ### Tiempos de desplazamiento
 
@@ -147,7 +157,10 @@ Fijo de `Config.Match`: cuenta atrás 5 s + resultados 5 s × 6 rondas + resulta
 | Puerta / techo / camino mínimo (guía de la skill) | puerta 4×7, techo 10-14, camino ≥ 6 studs | guía de skill, no oficial |
 
 **Por qué las casillas miden 6×6** (coincide con `Config.Greybox.TileSize`):
-- ~~Caben 9 personajes en una cuadrícula 3×3 de 2×2 studs.~~ **Falso tras medir en Studio:** un personaje ocupa ≈ 4,75 × 2,91 studs, así que en una casilla de 6×6 solo cabe uno sin solaparse. **Problema abierto:** varios jugadores en la misma casilla se empujan o se apilan. Soluciones a decidir: que los jugadores no colisionen entre sí durante la partida (grupos de colisión) y se repartan alrededor de la casilla, o fichas más pequeñas que el avatar.
+- ~~Caben 9 personajes en una cuadrícula 3×3 de 2×2 studs.~~ **Falso tras medir en Studio:** un personaje ocupa ≈ 4,75 × 2,91 studs, así que en una casilla de 6×6 solo cabe uno sin solaparse. **Solución adoptada:** durante la partida los jugadores no colisionan entre sí y se reparten alrededor de la casilla.
+  - `PlayerCollisionService` (servidor, solo en modo Match) registra en `workspace` el grupo de colisión `Config.PlayerCollision.GroupName` (`"MatchPlayers"`), lo hace no colisionable consigo mismo (sí con el tablero y el resto del mundo) y lo asigna a toda `BasePart` de cada personaje, también a las que se añaden después (accesorios) y en cada respawn.
+  - `TileSlots` (lógica pura, `src/shared`) da las posiciones: con 1 jugador el centro; con 2-8, un círculo alrededor del centro con el hueco 1 delante de la casilla, vecinos a `Config.TileSlots.PreferredSpacing` = 2,5 studs y sin pasar del radio permitido (lado menor / 2 − `EdgeMargin` 0,5 = 2,5 studs). Con 8 jugadores el radio llega a ese máximo y los vecinos quedan a ≈ 1,91 studs: los avatares se solapan visualmente, pero no se empujan.
+  - **Sin probar en Studio** todavía: hay que comprobarlo con varios clientes (Test → Servidor local).
 - Es algo más de una altura de personaje (≈ 5 studs) por lado: se lee desde la cámara de turnos y se distingue el tipo de casilla desde lejos.
 - Un camino de 6+ studs es la guía de la skill para pasillos que no agobian.
 
@@ -180,14 +193,14 @@ Notas de decorado:
 - **Espera en turnos.** Cada jugador espera 7 turnos ajenos (≈ 15 s cada uno en el peor caso) ≈ 105 s entre su turno y el siguiente en cada ronda. Mitigación del GDD: emotes, reacciones y pronóstico con monedas; cámara que sigue al activo con transiciones cortas.
 - **Casillas de atajo cerca del anillo (corregido en datos).** Con los atajos curvados, las casillas 4 y 29 están a 9,88 studs (antes 6,17), igual que 9-32, 18-33 y 23-36; ningún otro par no enlazado baja de 12 studs. `Board.validate` exige ahora `Config.Board.MinTileClearance` = 9,5 entre casillas no enlazadas (error `tiles_too_close`). Aun así, revisar en Studio que el atajo no parezca pisable desde el anillo.
 - **Estimación basada en suposiciones.** La decisión media (4 s), la sobrecarga por turno (2 s), la pausa de 0,35 s y el WalkSpeed de 16 no están verificados; hay que medirlos en Studio con jugadores reales antes de decidir la duración de los minijuegos.
-- **Diseño del atajo.** El atajo ahorra solo 2 casillas y 2,87 studs; si se quiere que sea una decisión importante, hace falta valor dentro del atajo (hoy solo el A tiene una Star; el B tiene una Loss) o un efecto en la bifurcación. Valorar equilibrar el B en `BoardData` (respetando el reparto de `KindCounts`).
+- **Diseño del atajo.** El atajo ahorra solo 2 casillas y 2,87 studs; si se quiere que sea una decisión importante, hace falta valor dentro del atajo. Equilibrado en `BoardData` (respetando `KindCounts`): cada atajo lleva una Star y una Loss (riesgo y recompensa). Falta comprobar en partidas reales si basta para que la decisión pese.
 
 ## 8. Qué comprobar al recorrerlo en Studio
 
 1. Con `rojo serve` (o `build.rbxl`), la salida en la casilla 1 (x = 35, z = 0) y la fila 1 → 28 en sentido horario visto desde arriba.
 2. Medir el `WalkSpeed` por defecto y la altura/anchura del personaje (`print`), y confirmar las cifras de la sección 5.
 3. Recorrer una vuelta completa a pie y cronometrar (esperado ≈ 13,71 s sin pausas a 16 studs/s) y un atajo (≈ 51,99 studs).
-4. Ver desde la cámara de turnos si las casillas de 6×6 se distinguen por color y si caben las 8 fichas en una celda 3×3.
+4. Ver desde la cámara de turnos si las casillas de 6×6 se distinguen por color y si los jugadores repartidos con `TileSlots` (hasta 8 por casilla, sin colisión entre ellos) se distinguen.
 5. Comprobar los extremos de los atajos: 3 → 29 / 32 → 10 y 17 → 33 / 36 → 24 (casillas cercanas a 9,88 studs: 4-29, 9-32, 18-33, 23-36).
 6. Que las bifurcaciones 3 y 17 se vean y se entiendan (casilla Neutral, `next[1]` sigue el anillo, `next[2]` entra al atajo).
 7. Que el centro quede libre (≈ 15,8 studs de radio) para el decorado y que nada del decorado tape casillas.
@@ -205,5 +218,5 @@ Playtest de `build.rbxl` con `Config.Dev.ForceMode = "Match"` (solo Studio):
 **Sin comprobar todavía:** vuelta cronometrada a pie, una partida con 2 y con 8 jugadores (Test → Servidor local con varios clientes) y rendimiento en móvil.
 
 **Problemas encontrados:**
-1. Varios jugadores no caben en una casilla de 6×6 sin chocar (ver sección 5).
-2. Los atajos están desequilibrados: el A tiene una estrella (31) y el B solo una pérdida (34).
+1. Varios jugadores no caben en una casilla de 6×6 sin chocar (ver sección 5). *Abordado en código (sin colisión entre jugadores + `TileSlots`); pendiente de probar en Studio.*
+2. Los atajos están desequilibrados: el A tiene una estrella (31) y el B solo una pérdida (34). *Corregido en datos: cada atajo tiene 1 Star y 1 Loss (sección 2).*
