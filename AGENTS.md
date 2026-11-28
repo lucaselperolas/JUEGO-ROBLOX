@@ -19,5 +19,5 @@ Proyecto de Roblox con Rojo + Luau (`--!strict`) y assets 3D low-poly desde Blen
 
 ## Comandos
 - Build: `rojo build -o build.rbxl`
-- Lint: `selene src` · Formato: `stylua --check src`
+- Lint: `selene src tests tools` · Formato: `stylua --check src tests tools`
 - Herramientas fijadas en `rokit.toml` (instalar con `rokit install`)

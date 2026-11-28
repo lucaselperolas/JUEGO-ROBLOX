@@ -12,6 +12,9 @@ require("./specs/ModeDetectorSpec")(runner)
 require("./specs/LifecycleSpec")(runner)
 require("./specs/MatchServiceSpec")(runner)
 require("./specs/MatchIntegrationSpec")(runner)
+require("./specs/BoardSpec")(runner)
+require("./specs/GreyboxLayoutSpec")(runner)
+require("./specs/TileSlotsSpec")(runner)
 
 local _, failed = Runner.run(runner)
 if failed > 0 then

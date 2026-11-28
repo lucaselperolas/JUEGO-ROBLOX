@@ -45,3 +45,10 @@ Tomadas para poder cerrar el servicio; todas son fáciles de cambiar con tests.
 - Los eventos `Players` y `Heartbeat` con jugadores reales y varios clientes.
 - `luau-lsp` sobre los scripts de arranque.
 - El plugin de Rojo no se instaló: `rojo plugin install` falla con Studio instalado en `Program Files`; se prueba abriendo `build.rbxl`.
+
+## Fase 3 — tablero de la isla (2026-11-28)
+- **Forma: circuito con atajos** · alternativas: camino con bifurcaciones, circuito simple · Motivo: todos vuelven a pasar por las mismas zonas, la estrella puede moverse y nadie queda descartado por distancia.
+- **Atajos libres, sin peaje** · alternativa: casilla de atajo con coste o suerte · Motivo: elección del autor; mantiene la decisión del jugador sin otra regla que equilibrar.
+- **Tipos de casilla del MVP: monedas, pérdida, estrella, evento y neutra** · alternativa: añadir casilla de atajo y de objeto · Motivo: pocos tipos bien hechos; el resto al backlog.
+- **36 casillas: anillo de 28 + 2 atajos de 4** (bifurcaciones en 3 y 17, que vuelven a 10 y 24) · alternativas: 24 o 48 · Motivo: con dado 1–6 y 6 rondas cada jugador recorre ~21 casillas, casi una vuelta.
+- **El tablero es un dato** (`BoardData.luau`) validado por tests y construido por código, no colocado a mano en Studio · Motivo: cambios rápidos y comprobables, y el mismo dato sirve para la lógica y para el greybox.

@@ -67,7 +67,7 @@ local function playAllTurns(match: Match, startTime: number)
 	while event and event.kind == "TurnStarted" do
 		now += 1
 		local current = TurnOrder.current(order)
-		assert(current)
+		assert(current, "no hay jugador en turno")
 		assert(TurnOrder.submitRoll(order, current, Config.Turn.DiceMin, now))
 		event = TurnOrder.endTurn(order, now)
 	end

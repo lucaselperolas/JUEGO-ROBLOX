@@ -93,7 +93,8 @@ function MatchRunnerService.Start()
 			createMatch(players)
 		end
 	end
-	Players.PlayerAdded:Connect(tryCreateFull)
+	-- Se guarda con las demás conexiones: disconnectAll la libera al cerrar la partida.
+	table.insert(connections, Players.PlayerAdded:Connect(tryCreateFull))
 	tryCreateFull()
 	task.delay(Config.Match.LobbyWaitSeconds, function()
 		local players = Players:GetPlayers()
